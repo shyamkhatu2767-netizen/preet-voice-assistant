@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: preet-voice-assistant
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: preet-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: ASSISTANT_NAME
+        value: Preet
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: DEFAULT_LANGUAGE
+        value: hi-IN
+      - key: BRIEFING_VOICE
+        value: hi-IN-SwaraNeural
+      - key: BRIEFING_RATE
+        value: "-4%"
+      - key: BRIEFING_PITCH
+        value: "+2Hz"
+      - key: TWILIO_SAY_VOICE
+        value: Polly.Aditi
+      - key: DB_PATH
+        value: /app/data/assistant.db
+      - key: BRIEFINGS_DIR
+        value: /app/data/briefings
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: USER_PHONE_NUMBER
+        sync: false
+      - key: VERIFY_TWILIO_SIGNATURE
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

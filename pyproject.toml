@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preet-voice-assistant"
+version = "1.0.0"
+description = "Preet — AI voice call assistant, stock analyzer, and daily morning voice briefing app"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.1",
+    "yfinance>=0.2.50",
+    "gTTS>=2.5.4",
+    "edge-tts>=7.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0"]
+
+[project.scripts]
+preet-server = "app.main:run_server"
+preet-briefing = "app.scheduler:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["static/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

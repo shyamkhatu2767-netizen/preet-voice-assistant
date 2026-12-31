@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Preet" />
+  <title>Preet — AI Voice Assistant</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-elev: #243044;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #0ea5e9;
+      --accent-dark: #4f46e5;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --card-elev: #f1f5f9;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #4f46e5;
+        --accent-2: #0284c7;
+        --accent-dark: #4338ca;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 18px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin: 2px 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; min-width: 0;
+    }
+    .full { grid-column: 1 / -1; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none; border-radius: 9px;
+      padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 0.86rem;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secondary {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    button.secondary.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    input, textarea, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 0.88rem;
+    }
+    input, textarea { width: 100%; }
+    textarea { min-height: 76px; resize: vertical; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem;
+      font-weight: 700; text-transform: uppercase; background: var(--card-elev); border: 1px solid var(--border);
+    }
+    .badge.high { background: rgba(239, 68, 68, 0.16); color: var(--bad); border-color: rgba(239, 68, 68, 0.3); }
+    .badge.bullish { background: rgba(34, 197, 94, 0.16); color: var(--good); border-color: rgba(34, 197, 94, 0.3); }
+    .badge.bearish { background: rgba(239, 68, 68, 0.16); color: var(--bad); border-color: rgba(239, 68, 68, 0.3); }
+    .list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px; background: var(--bg);
+    }
+    .item.clickable { cursor: pointer; }
+    .item.clickable:hover { border-color: var(--accent); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    pre {
+      white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-size: 0.85rem; max-height: 240px; overflow-y: auto; margin: 10px 0 0;
+    }
+    audio { width: 100%; margin-top: 10px; }
+    .status { font-size: 0.83rem; color: var(--muted); }
+    .actions-ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.8rem; color: var(--muted); }
+    .install-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--accent);
+      background: rgba(99, 102, 241, 0.12); margin-bottom: 16px; font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="/static/icon.svg" alt="Preet Icon" />
+        <div>
+          <h1>Preet — AI Voice Assistant</h1>
+          <p class="sub">Calls uthao · Details lo · Stocks analyse karo · Roz subah pyari si voice briefing</p>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnInstallHeader" hidden>Install App</button>
+        <span id="healthBadge" class="badge">Connecting...</span>
+      </div>
+    </header>
+
+    <div id="installBanner" class="install-banner">
+      <span><strong>Preet</strong> ko apne phone ya desktop par app ki tarah install karein.</span>
+      <button id="btnInstallBanner">Install Preet</button>
+    </div>
+
+    <div class="grid">
+      <!-- Morning Voice Briefing -->
+      <section id="briefing" class="card full">
+        <div class="row" style="justify-content: space-between;">
+          <h2>Morning Voice Briefing ("Bol Kar Sunao")</h2>
+          <div class="row">
+            <select id="ttsVoice"></select>
+            <button id="btnGenBriefing">Generate Briefing + MP3</button>
+            <button id="btnSpeak" class="secondary">Browser Voice Suno</button>
+            <button id="btnStopSpeak" class="secondary">Stop</button>
+            <button id="btnCallMe" class="secondary">Call Me (Twilio)</button>
+          </div>
+        </div>
+        <p id="briefingStatus" class="status" style="margin-top:8px;">Ready. Preet aapki calls aur watchlist stocks se voice briefing bana degi.</p>
+        <audio id="briefingAudio" controls hidden></audio>
+        <pre id="briefingText">Abhi koi briefing generate nahi hui hai.</pre>
+
+        <details style="margin-top: 12px;">
+          <summary style="cursor:pointer; font-size:0.86rem; font-weight:600; color:var(--muted);">Past Briefings History</summary>
+          <div id="briefingHistory" class="list"></div>
+        </details>
+      </section>
+
+      <!-- Call Simulator & Captured Calls -->
+      <section id="calls" class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2>Incoming Call Details</h2>
+          <div class="row">
+            <button id="filterAll" class="secondary active" style="padding:4px 10px; font-size:0.78rem;">All</button>
+            <button id="filterUrgent" class="secondary" style="padding:4px 10px; font-size:0.78rem;">Urgent</button>
+          </div>
+        </div>
+        <p class="sub" style="margin-bottom: 10px;">
+          Live webhooks: <span class="mono">POST /webhooks/twilio/voice</span>,
+          <span class="mono">POST /webhooks/exotel/call</span>
+        </p>
+        <div class="list" style="margin-top:0;">
+          <input id="simPhone" value="+919876543210" placeholder="Caller number" />
+          <textarea id="simTranscript" placeholder="e.g. Mera naam Rajesh bol raha hoon, payment invoice urgent hai, please callback 9876501234"></textarea>
+          <div class="row">
+            <button id="btnSimCall" style="flex:1;">Simulate Captured Call</button>
+            <button id="btnMicDictate" class="secondary" type="button">🎙️ Bol Kar Likho</button>
+          </div>
+          <span id="micStatus" class="status"></span>
+        </div>
+        <h2 style="margin-top: 18px;">Recent Captured Calls</h2>
+        <div id="callsList" class="list"></div>
+      </section>
+
+      <!-- Stock Watchlist & Analysis -->
+      <section id="stocks" class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2>Stock Watchlist &amp; Analysis</h2>
+          <button id="btnAnalyzeStocks" class="secondary">Refresh Live Analysis</button>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <input id="stockInput" placeholder="e.g. SBIN.NS or AAPL" style="flex: 1;" />
+          <button id="btnAddStock">Add</button>
+        </div>
+        <div id="watchlistChips" class="row" style="margin-top: 10px;"></div>
+        <div id="stocksList" class="list"></div>
+      </section>
+
+      <!-- Companion Hub: Cellular, Calendar, YouTube & Screen Share Monitor -->
+      <section id="companion" class="card full">
+        <h2>Companion Hub — Cellular, Calendar, YouTube &amp; Screen Monitor</h2>
+        <div class="grid" style="margin-top: 10px;">
+          <!-- Cellular / Network Status -->
+          <div class="item">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Cellular &amp; Network</strong>
+              <span id="netBadge" class="badge">Checking...</span>
+            </div>
+            <p id="netInfo" class="status" style="margin: 8px 0 0;">Reading connection details...</p>
+          </div>
+
+          <!-- YouTube Quick Launcher -->
+          <div class="item">
+            <strong>YouTube Quick Search</strong>
+            <div class="row" style="margin-top: 8px;">
+              <input id="ytQuery" placeholder="e.g. Nifty analysis today" style="flex:1;" />
+              <button id="btnYtOpen" class="secondary" type="button">Open</button>
+            </div>
+            <p class="status" style="margin: 6px 0 0;">Live YouTube feed/automation ke liye API key ya OAuth required hai.</p>
+          </div>
+
+          <!-- Calendar / Daily Reminders (Local) -->
+          <div class="item">
+            <strong>Calendar Reminders (Local)</strong>
+            <div class="row" style="margin-top: 8px;">
+              <input id="calTitle" placeholder="e.g. 9:15 AM Market open" style="flex:1;" />
+              <button id="btnCalAdd" class="secondary" type="button">Add</button>
+            </div>
+            <div id="calList" class="list" style="margin-top: 8px;"></div>
+          </div>
+
+          <!-- Consent-Based Live Screen Monitor -->
+          <div class="item">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Live Screen Share Monitor</strong>
+              <span id="screenBadge" class="badge">Stopped</span>
+            </div>
+            <p class="status" style="margin: 6px 0 8px;">Sirf aapki permission par active screen share dikhata hai (no silent monitoring).</p>
+            <div class="row">
+              <button id="btnScreenStart" type="button">Start Screen Share</button>
+              <button id="btnScreenStop" class="secondary" type="button" disabled>Stop</button>
+            </div>
+            <video id="screenPreview" autoplay playsinline muted hidden
+              style="width:100%; border-radius:8px; margin-top:8px; border:1px solid var(--border); max-height:180px;"></video>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let latestSpokenText = "";
+    let currentUrgencyFilter = "";
+    let deferredInstallPrompt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("btnInstallHeader").hidden = false;
+      document.getElementById("installBanner").style.display = "flex";
+    });
+
+    async function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallHeader").hidden = true;
+      document.getElementById("installBanner").style.display = "none";
+    }
+
+    document.getElementById("btnInstallHeader").onclick = triggerInstall;
+    document.getElementById("btnInstallBanner").onclick = triggerInstall;
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function loadHealth() {
+      try {
+        const h = await api("/health");
+        const el = document.getElementById("healthBadge");
+        el.textContent = h.twilio_configured ? `${h.assistant_name} · Twilio Live` : `${h.assistant_name} · Ready (Local)`;
+      } catch {
+        document.getElementById("healthBadge").textContent = "Offline";
+      }
+    }
+
+    async function loadVoices() {
+      try {
+        const data = await api("/api/briefing/voices");
+        const select = document.getElementById("ttsVoice");
+        select.innerHTML = data.voices.map(v => `
+          <option value="${escapeHtml(v.id)}" ${v.id === data.default_voice ? "selected" : ""}>
+            ${escapeHtml(v.label)}
+          </option>
+        `).join("");
+      } catch {
+        document.getElementById("ttsVoice").innerHTML = `<option value="hi-IN-SwaraNeural">Swara (Female — Hindi, Sweet)</option>`;
+      }
+    }
+
+    async function loadCalls() {
+      const url = currentUrgencyFilter ? `/api/calls?urgency=${encodeURIComponent(currentUrgencyFilter)}` : "/api/calls";
+      const data = await api(url);
+      const root = document.getElementById("callsList");
+      if (!data.calls.length) {
+        root.innerHTML = `<p class="status">Is filter mein koi call record nahi hai.</p>`;
+        return;
+      }
+      root.innerHTML = data.calls.map(c => {
+        const actions = (c.action_items || []).length
+          ? `<ul class="actions-ul">${c.action_items.map(a => `<li>${escapeHtml(a)}</li>`).join("")}</ul>`
+          : "";
+        return `
+          <div class="item">
+            <div class="row" style="justify-content: space-between;">
+              <strong>${escapeHtml(c.caller_name || c.caller_number || "Unknown")}</strong>
+              <div class="row">
+                <span class="badge ${c.urgency === "high" ? "high" : ""}">${escapeHtml(c.urgency)}</span>
+                <span class="badge">${escapeHtml(c.intent)}</span>
+              </div>
+            </div>
+            <p style="margin:6px 0; font-size:0.86rem;">${escapeHtml(c.summary)}</p>
+            ${actions}
+            <div class="row" style="justify-content: space-between; margin-top:6px;">
+              <span class="status mono">${escapeHtml(c.provider)} · ${escapeHtml(c.callback_number || c.caller_number)}</span>
+              <button class="secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="deleteCall(${c.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteCall(id) {
+      await api(`/api/calls/${id}`, { method: "DELETE" });
+      await loadCalls();
+    }
+
+    async function loadWatchlist() {
+      const data = await api("/api/watchlist");
+      const chips = document.getElementById("watchlistChips");
+      chips.innerHTML = data.watchlist.map(w => `
+        <span class="badge" style="display:inline-flex; align-items:center; gap:6px;">
+          ${escapeHtml(w.symbol)}
+          <a href="#" style="color:inherit; text-decoration:none;" onclick="removeStock('${escapeHtml(w.symbol)}'); return false;">×</a>
+        </span>
+      `).join("");
+    }
+
+    async function removeStock(symbol) {
+      await api(`/api/watchlist/${encodeURIComponent(symbol)}`, { method: "DELETE" });
+      await loadWatchlist();
+    }
+
+    async function analyzeStocks() {
+      const root = document.getElementById("stocksList");
+      root.innerHTML = `<p class="status">Live market data fetch ho raha hai...</p>`;
+      try {
+        const data = await api("/api/stocks/analyze");
+        root.innerHTML = data.results.map(s => {
+          if (!s.ok) {
+            return `<div class="item"><strong>${escapeHtml(s.symbol)}</strong><p class="status">${escapeHtml(s.error)}</p></div>`;
+          }
+          const cls = s.signal === "Bullish" ? "bullish" : s.signal === "Bearish" ? "bearish" : "";
+          const sign = s.day_change_pct >= 0 ? "+" : "";
+          return `
+            <div class="item">
+              <div class="row" style="justify-content: space-between;">
+                <strong>${escapeHtml(s.name)} <span class="status mono">${escapeHtml(s.symbol)}</span></strong>
+                <span class="badge ${cls}">${escapeHtml(s.signal)}</span>
+              </div>
+              <div style="margin:6px 0; font-size:0.9rem;">
+                <strong>${s.price}</strong> (${sign}${s.day_change_pct}%) · RSI ${s.rsi14 ?? "N/A"}
+              </div>
+              <div class="status">${escapeHtml(s.spoken_line)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        root.innerHTML = `<p class="status">Error: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    function showBriefing(b) {
+      latestSpokenText = b.spoken_text || "";
+      document.getElementById("briefingText").textContent = b.script_text || b.spoken_text || "";
+      const audio = document.getElementById("briefingAudio");
+      if (b.audio_url) {
+        audio.src = b.audio_url;
+        audio.hidden = false;
+        document.getElementById("briefingStatus").textContent =
+          `Audio ready via ${b.tts_engine || "TTS"} · Calls: ${b.calls_count} · Stocks: ${b.stocks_count}`;
+      } else {
+        audio.hidden = true;
+        document.getElementById("briefingStatus").textContent =
+          `Text ready (MP3 unavailable — use Browser Voice button). Calls: ${b.calls_count} · Stocks: ${b.stocks_count}`;
+      }
+    }
+
+    async function loadBriefings() {
+      const data = await api("/api/briefings?limit=10");
+      const list = data.briefings || [];
+      if (list.length) showBriefing(list[0]);
+      const hist = document.getElementById("briefingHistory");
+      if (!list.length) {
+        hist.innerHTML = `<p class="status">Abhi koi saved briefing nahi hai.</p>`;
+        return;
+      }
+      hist.innerHTML = list.map((b, idx) => `
+        <div class="item clickable" data-idx="${idx}">
+          <div class="row" style="justify-content: space-between;">
+            <strong>Briefing #${b.id}</strong>
+            <span class="status mono">${escapeHtml(b.tts_engine || "text")}</span>
+          </div>
+          <div class="status">Calls: ${b.calls_count} · Stocks: ${b.stocks_count} · ${escapeHtml((b.created_at || "").slice(0, 19).replace("T", " "))} UTC</div>
+        </div>
+      `).join("");
+      hist.querySelectorAll(".item.clickable").forEach(el => {
+        el.onclick = () => {
+          const item = list[Number(el.dataset.idx)];
+          showBriefing(item);
+          const audio = document.getElementById("briefingAudio");
+          if (!audio.hidden) audio.play().catch(() => {});
+        };
+      });
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Browser speech synthesis supported nahi hai.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text || "Briefing generate karein pehle.");
+      const voices = window.speechSynthesis.getVoices();
+      const femaleHints = /swara|neerja|heera|kalpana|aditi|lekha|veena|kavya|ananya|female|samantha|aria|jenny|zira/i;
+      const hiVoice =
+        voices.find(v => /hi[-_]IN/i.test(v.lang) && femaleHints.test(v.name)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang) && femaleHints.test(v.name)) ||
+        voices.find(v => /hi[-_]IN/i.test(v.lang)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang));
+      if (hiVoice) utter.voice = hiVoice;
+      utter.lang = hiVoice ? hiVoice.lang : "hi-IN";
+      utter.pitch = 1.05;
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById("filterAll").onclick = () => {
+      currentUrgencyFilter = "";
+      document.getElementById("filterAll").classList.add("active");
+      document.getElementById("filterUrgent").classList.remove("active");
+      loadCalls();
+    };
+    document.getElementById("filterUrgent").onclick = () => {
+      currentUrgencyFilter = "high";
+      document.getElementById("filterUrgent").classList.add("active");
+      document.getElementById("filterAll").classList.remove("active");
+      loadCalls();
+    };
+
+    document.getElementById("btnSimCall").onclick = async () => {
+      const transcript = document.getElementById("simTranscript").value.trim();
+      const caller_number = document.getElementById("simPhone").value.trim();
+      if (!transcript) return;
+      await api("/api/calls/simulate", { method: "POST", body: JSON.stringify({ caller_number, transcript }) });
+      document.getElementById("simTranscript").value = "";
+      await loadCalls();
+    };
+
+    document.getElementById("btnAddStock").onclick = async () => {
+      const symbol = document.getElementById("stockInput").value.trim().toUpperCase();
+      if (!symbol) return;
+      await api("/api/watchlist", { method: "POST", body: JSON.stringify({ symbol }) });
+      document.getElementById("stockInput").value = "";
+      await loadWatchlist();
+    };
+
+    document.getElementById("btnAnalyzeStocks").onclick = analyzeStocks;
+
+    document.getElementById("btnGenBriefing").onclick = async () => {
+      const btn = document.getElementById("btnGenBriefing");
+      const voice = document.getElementById("ttsVoice").value;
+      btn.disabled = true;
+      document.getElementById("briefingStatus").textContent = `Preet ki briefing (${voice}) ban rahi hai...`;
+      try {
+        await api("/api/briefing/generate", {
+          method: "POST",
+          body: JSON.stringify({ include_audio: true, include_stocks: true, voice }),
+        });
+        await loadBriefings();
+        const audio = document.getElementById("briefingAudio");
+        if (!audio.hidden) audio.play().catch(() => {});
+      } catch (err) {
+        document.getElementById("briefingStatus").textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btnSpeak").onclick = () => speakText(latestSpokenText);
+    document.getElementById("btnStopSpeak").onclick = () => window.speechSynthesis && window.speechSynthesis.cancel();
+    document.getElementById("btnCallMe").onclick = async () => {
+      try {
+        const res = await api("/api/briefing/call-me", { method: "POST", body: JSON.stringify({}) });
+        document.getElementById("briefingStatus").textContent = `Outbound Twilio call started! SID: ${res.call_sid}`;
+      } catch (err) {
+        document.getElementById("briefingStatus").textContent = err.message;
+      }
+    };
+
+    // Microphone dictation & runtime permission
+    document.getElementById("btnMicDictate").onclick = async () => {
+      const micStatus = document.getElementById("micStatus");
+      const btn = document.getElementById("btnMicDictate");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micStatus.textContent = "Microphone API browser mein available nahi hai.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+      } catch {
+        micStatus.textContent = "Mic permission deny hui. Settings mein Microphone allow karein.";
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        micStatus.textContent = "Mic permission mil gayi! (Speech-to-text Chrome/Android mein best chalta hai.)";
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      btn.disabled = true;
+      micStatus.textContent = "Sun rahi hoon... boliye!";
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const box = document.getElementById("simTranscript");
+        box.value = box.value ? `${box.value} ${spoken}` : spoken;
+        micStatus.textContent = "Transcript captured!";
+      };
+      rec.onerror = () => { micStatus.textContent = "Awaaz clear nahi mili, dobara try karein."; };
+      rec.onend = () => { btn.disabled = false; };
+      rec.start();
+    };
+
+    // Cellular & Network status
+    function updateNetworkInfo() {
+      const badge = document.getElementById("netBadge");
+      const info = document.getElementById("netInfo");
+      badge.textContent = navigator.onLine ? "Online" : "Offline";
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn) {
+        const type = conn.type || conn.effectiveType || "unknown";
+        const speed = conn.downlink ? `${conn.downlink} Mbps` : "N/A";
+        const rtt = conn.rtt ? `${conn.rtt} ms` : "N/A";
+        info.textContent = `Type: ${type} · Speed: ${speed} · Latency: ${rtt}`;
+      } else {
+        info.textContent = navigator.onLine ? "Connected (cellular/wifi details browser expose nahi kar raha)." : "No internet connection.";
+      }
+    }
+    window.addEventListener("online", updateNetworkInfo);
+    window.addEventListener("offline", updateNetworkInfo);
+
+    // YouTube quick launcher
+    document.getElementById("btnYtOpen").onclick = () => {
+      const q = document.getElementById("ytQuery").value.trim() || "Nifty Sensex market today";
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener");
+    };
+
+    // Local Calendar Reminders
+    const CAL_KEY = "preet_calendar_reminders";
+    function loadReminders() {
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(CAL_KEY) || "[]"); } catch {}
+      const root = document.getElementById("calList");
+      if (!items.length) {
+        root.innerHTML = `<span class="status">Koi local reminder nahi hai.</span>`;
+        return;
+      }
+      root.innerHTML = items.map((t, i) => `
+        <div class="row" style="justify-content:space-between; font-size:0.83rem;">
+          <span>${escapeHtml(t)}</span>
+          <a href="#" style="color:var(--bad); text-decoration:none;" onclick="removeReminder(${i}); return false;">×</a>
+        </div>
+      `).join("");
+    }
+    function removeReminder(idx) {
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(CAL_KEY) || "[]"); } catch {}
+      items.splice(idx, 1);
+      localStorage.setItem(CAL_KEY, JSON.stringify(items));
+      loadReminders();
+    }
+    document.getElementById("btnCalAdd").onclick = () => {
+      const input = document.getElementById("calTitle");
+      const val = input.value.trim();
+      if (!val) return;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(CAL_KEY) || "[]"); } catch {}
+      items.unshift(val);
+      localStorage.setItem(CAL_KEY, JSON.stringify(items.slice(0, 15)));
+      input.value = "";
+      loadReminders();
+    };
+
+    // Consent-based Live Screen Share Monitor
+    let screenStream = null;
+    const screenVideo = document.getElementById("screenPreview");
+    const screenBadge = document.getElementById("screenBadge");
+    const btnScreenStart = document.getElementById("btnScreenStart");
+    const btnScreenStop = document.getElementById("btnScreenStop");
+
+    function stopScreenShare() {
+      if (screenStream) {
+        screenStream.getTracks().forEach(t => t.stop());
+        screenStream = null;
+      }
+      screenVideo.srcObject = null;
+      screenVideo.hidden = true;
+      screenBadge.textContent = "Stopped";
+      btnScreenStart.disabled = false;
+      btnScreenStop.disabled = true;
+    }
+
+    btnScreenStart.onclick = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        screenBadge.textContent = "Unsupported";
+        return;
+      }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        screenVideo.srcObject = screenStream;
+        screenVideo.hidden = false;
+        screenBadge.textContent = "Sharing Live";
+        btnScreenStart.disabled = true;
+        btnScreenStop.disabled = false;
+        screenStream.getVideoTracks()[0].addEventListener("ended", stopScreenShare);
+      } catch {
+        screenBadge.textContent = "Cancelled";
+      }
+    };
+    btnScreenStop.onclick = stopScreenShare;
+
+    loadHealth();
+    loadVoices();
+    loadCalls();
+    loadWatchlist();
+    loadBriefings();
+    updateNetworkInfo();
+    loadReminders();
+  </script>
+</body>
+</html>

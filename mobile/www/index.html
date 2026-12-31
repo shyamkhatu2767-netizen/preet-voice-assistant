@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Preet — AI Voice Assistant</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #0ea5e9;
+      --good: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .bars { display: flex; align-items: center; gap: 5px; height: 34px; }
+    .bars span { display: block; width: 5px; border-radius: 99px; background: #fff; }
+    .bars span:nth-child(1) { height: 12px; }
+    .bars span:nth-child(2) { height: 22px; }
+    .bars span:nth-child(3) { height: 32px; }
+    .bars span:nth-child(4) { height: 20px; }
+    .bars span:nth-child(5) { height: 10px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 20px;
+      margin-top: 6px;
+    }
+    .status.ok { color: var(--good); }
+    .status.err { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo" aria-hidden="true">
+      <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <h1>Preet</h1>
+    <p>Aapki AI voice assistant — calls handle karne, stocks analyse karne, aur roz subah pyari si voice briefing sunane ke liye.</p>
+
+    <label for="serverUrl">Deployed Preet Server URL (Render / Railway HTTPS)</label>
+    <input id="serverUrl" type="url" placeholder="https://preet-voice-assistant.onrender.com" />
+
+    <button id="connectBtn">Connect &amp; Open Preet</button>
+    <button id="micPermBtn" class="secondary">🎙️ Mic Permission Allow Karo</button>
+    <button id="voiceTestBtn" class="secondary">Preet ki Awaaz Test Karo (Offline)</button>
+    <button id="clearBtn" class="secondary" style="display:none;">Change Saved Server</button>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "preet_server_url";
+    const input = document.getElementById("serverUrl");
+    const statusEl = document.getElementById("status");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function setStatus(msg, cls = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + cls;
+    }
+
+    function normalizeUrl(raw) {
+      let u = (raw || "").trim().replace(/\/+$/, "");
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+
+    async function connectTo(url) {
+      setStatus("Connecting to Preet server...");
+      try {
+        const res = await fetch(url + "/health", { method: "GET" });
+        const data = await res.json();
+        if (!res.ok || data.status !== "ok") {
+          throw new Error("Server /health check failed");
+        }
+        localStorage.setItem(STORAGE_KEY, url);
+        setStatus("Connected! Opening Preet...", "ok");
+        setTimeout(() => { window.location.href = url; }, 400);
+      } catch (err) {
+        setStatus("Connect nahi ho paya. Sahi HTTPS Render/Railway URL check karein.", "err");
+      }
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      input.value = saved;
+      clearBtn.style.display = "block";
+      setStatus("Saved server mila — Connect tap karke open karein.");
+    }
+
+    document.getElementById("connectBtn").onclick = () => {
+      const url = normalizeUrl(input.value);
+      if (!url) {
+        setStatus("Please apna Render ya Railway URL enter karein.", "err");
+        return;
+      }
+      connectTo(url);
+    };
+
+    clearBtn.onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      input.value = "";
+      clearBtn.style.display = "none";
+      setStatus("Saved URL clear ho gaya.");
+    };
+
+    document.getElementById("micPermBtn").onclick = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus("Is WebView/browser mein mic API available nahi hai.", "err");
+        return;
+      }
+      setStatus("Microphone permission maang rahe hain...");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        setStatus("Microphone permission MIL GAYI! Ab Preet aapki awaaz sun sakti hai.", "ok");
+      } catch (err) {
+        setStatus("Mic permission deny hui. Phone Settings → Apps → Preet → Permissions → Microphone allow karein.", "err");
+      }
+    };
+
+    document.getElementById("voiceTestBtn").onclick = () => {
+      if (!("speechSynthesis" in window)) {
+        setStatus("Device speech synthesis available nahi hai.", "err");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(
+        "Namaste! Main Preet bol rahi hoon, aapki AI assistant. Apna Render ya Railway server URL connect karein aur main aapki calls aur stocks handle karne ke liye ready hoon."
+      );
+      const voices = window.speechSynthesis.getVoices();
+      const female = /swara|neerja|heera|kalpana|aditi|lekha|female/i;
+      const pick =
+        voices.find(v => /hi[-_]IN/i.test(v.lang) && female.test(v.name)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang) && female.test(v.name)) ||
+        voices.find(v => /hi[-_]IN/i.test(v.lang)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang));
+      if (pick) { utter.voice = pick; utter.lang = pick.lang; }
+      else utter.lang = "hi-IN";
+      utter.pitch = 1.05;
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+      setStatus("Speaking offline intro...", "ok");
+    };
+  </script>
+</body>
+</html>

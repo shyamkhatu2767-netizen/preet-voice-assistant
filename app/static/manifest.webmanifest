@@ -1,0 +1,37 @@
+{
+  "name": "Preet — AI Voice Assistant",
+  "short_name": "Preet",
+  "description": "Calls uthao, details lo, stocks analyse karo, aur roz subah pyari si voice briefing suno.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "lang": "hi-IN",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Morning Briefing",
+      "short_name": "Briefing",
+      "url": "/#briefing"
+    },
+    {
+      "name": "Captured Calls",
+      "short_name": "Calls",
+      "url": "/#calls"
+    },
+    {
+      "name": "Stock Watchlist",
+      "short_name": "Stocks",
+      "url": "/#stocks"
+    }
+  ]
+}

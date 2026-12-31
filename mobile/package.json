@@ -1,0 +1,16 @@
+{
+  "name": "preet-mobile",
+  "version": "1.0.0",
+  "description": "Capacitor Android APK wrapper for Preet — AI Voice Assistant",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android",
+    "open:android": "cap open android",
+    "build:apk": "./build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
