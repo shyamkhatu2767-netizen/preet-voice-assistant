@@ -2,13 +2,9 @@ services:
   - type: web
     name: preet-voice-assistant
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     autoDeploy: true
-    disk:
-      name: preet-data
-      mountPath: /app/data
-      sizeGB: 1
     envVars:
       - key: ASSISTANT_NAME
         value: Preet
@@ -41,7 +37,7 @@ services:
       - key: USER_PHONE_NUMBER
         sync: false
       - key: VERIFY_TWILIO_SIGNATURE
-        value: "true"
+        value: "false"
       - key: GEMINI_API_KEY
         sync: false
       - key: OPENAI_API_KEY
