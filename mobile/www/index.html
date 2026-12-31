@@ -10,207 +10,639 @@
       color-scheme: dark;
       --bg: #0f172a;
       --card: #1e293b;
+      --card-elev: #243044;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-2: #0ea5e9;
+      --accent: #6366f1;
+      --accent-2: #0ea5e9;
       --good: #22c55e;
       --bad: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 55%);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-    .bars { display: flex; align-items: center; gap: 5px; height: 34px; }
-    .bars span { display: block; width: 5px; border-radius: 99px; background: #fff; }
-    .bars span:nth-child(1) { height: 12px; }
-    .bars span:nth-child(2) { height: 22px; }
-    .bars span:nth-child(3) { height: 32px; }
-    .bars span:nth-child(4) { height: 20px; }
-    .bars span:nth-child(5) { height: 10px; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.92rem;
-      margin-bottom: 12px;
+      line-height: 1.45;
+      padding: env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom));
     }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+    .logo span { display: block; width: 3px; border-radius: 99px; background: #fff; }
+    .logo span:nth-child(1) { height: 10px; }
+    .logo span:nth-child(2) { height: 18px; }
+    .logo span:nth-child(3) { height: 24px; }
+    .logo span:nth-child(4) { height: 16px; }
+    .logo span:nth-child(5) { height: 8px; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    h2 { margin: 0 0 8px; font-size: 0.98rem; }
+    .sub { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 14px; font-size: 0.82rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-color: transparent;
+    }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none; border-radius: 10px; padding: 9px 14px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
     }
     button.secondary {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 500;
+      background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 500;
     }
-    .status {
-      font-size: 0.82rem;
-      color: var(--muted);
-      min-height: 20px;
-      margin-top: 6px;
+    button.secondary.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, textarea, select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 0.88rem;
     }
-    .status.ok { color: var(--good); }
-    .status.err { color: var(--bad); }
+    textarea { min-height: 82px; resize: vertical; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem;
+      font-weight: 700; text-transform: uppercase; background: var(--card-elev); border: 1px solid var(--border);
+    }
+    .badge.high { background: rgba(239,68,68,0.18); color: var(--bad); border-color: rgba(239,68,68,0.35); }
+    .badge.ok { background: rgba(34,197,94,0.18); color: var(--good); border-color: rgba(34,197,94,0.35); }
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .status { font-size: 0.8rem; color: var(--muted); }
+    .actions-ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.78rem; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+    .slider-row input { width: 130px; padding: 0; accent-color: var(--accent); }
+    a.link-btn {
+      color: #38bdf8; text-decoration: none; font-size: 0.78rem; font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo" aria-hidden="true">
-      <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
-    </div>
-    <h1>Preet</h1>
-    <p>Aapki AI voice assistant — calls handle karne, stocks analyse karne, aur roz subah pyari si voice briefing sunane ke liye.</p>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div>
+          <h1>Preet</h1>
+          <p class="sub">No URL needed · Ready Offline</p>
+        </div>
+      </div>
+      <span id="statusBadge" class="badge ok">Ready</span>
+    </header>
 
-    <label for="serverUrl">Deployed Preet Server URL (Render / Railway HTTPS)</label>
-    <input id="serverUrl" type="url" placeholder="https://preet-voice-assistant.onrender.com" />
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="briefing">Briefing</button>
+      <button class="tab" data-tab="calls">Calls</button>
+      <button class="tab" data-tab="stocks">Stocks</button>
+      <button class="tab" data-tab="more">More</button>
+    </nav>
 
-    <button id="connectBtn">Connect &amp; Open Preet</button>
-    <button id="micPermBtn" class="secondary">🎙️ Mic Permission Allow Karo</button>
-    <button id="voiceTestBtn" class="secondary">Preet ki Awaaz Test Karo (Offline)</button>
-    <button id="clearBtn" class="secondary" style="display:none;">Change Saved Server</button>
+    <!-- Briefing Tab -->
+    <section id="tab-briefing" class="panel active">
+      <div class="card">
+        <h2>Preet Morning Voice Briefing</h2>
+        <p class="status" style="margin:0 0 10px;">Aapki saved calls, reminders, aur watchlist se turant briefing bol kar sunati hai.</p>
+        <textarea id="briefingText"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnSpeakBriefing" style="flex:1;">▶ Bol Kar Sunao (Preet)</button>
+          <button id="btnStopSpeak" class="secondary">Stop</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button id="btnRebuildBriefing" class="secondary" style="flex:1;">Refresh Briefing</button>
+          <button id="btnMicQuick" class="secondary">🎙️ Mic Test</button>
+        </div>
+        <p id="speakStatus" class="status" style="margin:8px 0 0;"></p>
+      </div>
 
-    <div id="status" class="status"></div>
+      <div class="card">
+        <h2>Voice Settings (Sweet Female Default)</h2>
+        <div class="list">
+          <select id="voiceSelect">
+            <option value="auto-female">Auto Female (Hindi / India)</option>
+          </select>
+          <div class="slider-row">
+            <span>Pitch: <strong id="pitchVal">1.05</strong></span>
+            <input id="pitchSlider" type="range" min="0.85" max="1.25" step="0.05" value="1.05" />
+          </div>
+          <div class="slider-row">
+            <span>Speed: <strong id="rateVal">0.96x</strong></span>
+            <input id="rateSlider" type="range" min="0.8" max="1.2" step="0.04" value="0.96" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calls Tab -->
+    <section id="tab-calls" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <h2 style="margin:0;">Save Call Details</h2>
+          <div class="row">
+            <button id="filterAll" class="secondary active" style="padding:4px 10px; font-size:0.74rem;">All</button>
+            <button id="filterUrgent" class="secondary" style="padding:4px 10px; font-size:0.74rem;">Urgent</button>
+          </div>
+        </div>
+        <div class="list" style="margin-top:0;">
+          <input id="callPhone" placeholder="Caller number (e.g. +919876543210)" />
+          <textarea id="callTranscript" placeholder="e.g. Mera naam Rajesh bol raha hoon, payment invoice urgent hai, callback 9876501234"></textarea>
+          <div class="row">
+            <button id="btnSaveCall" style="flex:1;">Save Call</button>
+            <button id="btnMicDictate" class="secondary">🎙️ Bol Kar Likho</button>
+          </div>
+          <span id="micStatus" class="status"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Saved Calls</h2>
+        <div id="callsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Stocks Tab -->
+    <section id="tab-stocks" class="panel">
+      <div class="card">
+        <h2>Stock Watchlist</h2>
+        <p class="status" style="margin:0 0 10px;">Tap any stock to check live chart/price, ya neeche Optional Server se connect karke auto SMA/RSI analysis chalayein.</p>
+        <div class="row">
+          <input id="stockInput" placeholder="e.g. SBIN.NS or TCS.NS" style="flex:1;" />
+          <button id="btnAddStock">Add</button>
+        </div>
+        <div id="watchlist" class="list"></div>
+      </div>
+    </section>
+
+    <!-- More Tab: Reminders, Network, YouTube, Screen Share, Optional Server -->
+    <section id="tab-more" class="panel">
+      <div class="card">
+        <h2>Calendar Reminders</h2>
+        <div class="row">
+          <input id="remInput" placeholder="e.g. 9:15 AM Market open" style="flex:1;" />
+          <button id="btnAddRem">Add</button>
+        </div>
+        <div id="remList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Cellular &amp; Network</h2>
+          <span id="netBadge" class="badge">Checking</span>
+        </div>
+        <p id="netInfo" class="status" style="margin:8px 0 0;"></p>
+      </div>
+
+      <div class="card">
+        <h2>YouTube Quick Search</h2>
+        <div class="row">
+          <input id="ytQuery" placeholder="e.g. Nifty analysis today" style="flex:1;" />
+          <button id="btnYt" class="secondary">Open</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Live Screen Share Preview</h2>
+          <span id="screenBadge" class="badge">Stopped</span>
+        </div>
+        <p class="status" style="margin:6px 0 8px;">Sirf aapki permission par active preview dikhata hai.</p>
+        <div class="row">
+          <button id="btnScreenStart">Start Share</button>
+          <button id="btnScreenStop" class="secondary" disabled>Stop</button>
+        </div>
+        <video id="screenVideo" autoplay playsinline muted hidden
+          style="width:100%; border-radius:10px; margin-top:8px; border:1px solid var(--border); max-height:180px;"></video>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary style="cursor:pointer; font-weight:600; font-size:0.9rem;">Optional Cloud Server (Twilio / Live RSI)</summary>
+          <p class="status" style="margin:8px 0;">Bina server ke bhi Preet puri chalti hai. Agar baad mein Render/Railway URL lagana ho toh yahan save kar sakte hain.</p>
+          <input id="serverUrl" type="url" placeholder="https://preet-voice-assistant.onrender.com" style="margin-bottom:8px;" />
+          <div class="row">
+            <button id="btnOpenServer" class="secondary" style="flex:1;">Connect Cloud Server</button>
+            <button id="btnClearServer" class="secondary">Clear</button>
+          </div>
+          <p id="serverStatus" class="status" style="margin:6px 0 0;"></p>
+        </details>
+      </div>
+    </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "preet_server_url";
-    const input = document.getElementById("serverUrl");
-    const statusEl = document.getElementById("status");
-    const clearBtn = document.getElementById("clearBtn");
+    const K_CALLS = "preet_calls_v1";
+    const K_STOCKS = "preet_stocks_v1";
+    const K_REMS = "preet_reminders_v1";
+    const K_SERVER = "preet_server_url";
+    const DEFAULT_STOCKS = ["^NSEI", "^BSESN", "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS"];
+    const NAMES = {
+      "^NSEI": "Nifty 50", "^BSESN": "Sensex", "RELIANCE.NS": "Reliance",
+      "TCS.NS": "TCS", "HDFCBANK.NS": "HDFC Bank", "INFY.NS": "Infosys"
+    };
+    const URGENT = ["urgent", "emergency", "asap", "immediately", "jaldi", "turant", "abhi", "zaroori", "important", "deadline", "aaj hi"];
+    const INTENTS = {
+      payment: ["payment", "invoice", "bill", "paisa", "paise", "refund", "transfer", "due"],
+      meeting: ["meeting", "appointment", "schedule", "slot", "reschedule", "milna", "kal"],
+      delivery: ["delivery", "order", "courier", "parcel", "shipment", "dispatch"],
+      support: ["issue", "problem", "error", "broken", "not working", "kharab", "complaint"],
+      sales: ["quote", "price", "rate", "purchase", "buy", "khareedna", "deal", "proposal"],
+      stock_query: ["stock", "share", "nifty", "sensex", "portfolio", "market"]
+    };
+    const FEMALE_HINTS = /swara|neerja|heera|kalpana|aditi|lekha|veena|kavya|ananya|female|samantha|aria|jenny|zira/i;
 
-    function setStatus(msg, cls = "") {
-      statusEl.textContent = msg;
-      statusEl.className = "status " + cls;
+    let urgencyFilter = "";
+    let screenStream = null;
+
+    function loadJson(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
+    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function normalizeUrl(raw) {
-      let u = (raw || "").trim().replace(/\/+$/, "");
-      if (!u) return "";
-      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-      return u;
-    }
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
 
-    async function connectTo(url) {
-      setStatus("Connecting to Preet server...");
-      try {
-        const res = await fetch(url + "/health", { method: "GET" });
-        const data = await res.json();
-        if (!res.ok || data.status !== "ok") {
-          throw new Error("Server /health check failed");
-        }
-        localStorage.setItem(STORAGE_KEY, url);
-        setStatus("Connected! Opening Preet...", "ok");
-        setTimeout(() => { window.location.href = url; }, 400);
-      } catch (err) {
-        setStatus("Connect nahi ho paya. Sahi HTTPS Render/Railway URL check karein.", "err");
+    // Hinglish Call Parser
+    function parseCall(transcript, callerNumber) {
+      const text = (transcript || "").trim();
+      const lower = text.toLowerCase();
+      let name = "";
+      const m1 = text.match(/(?:my name is|this is|i am|i'm)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
+      const m2 = text.match(/(?:mera naam|main|mai)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)\s+(?:bol raha|bol rahi|hoon|hu|hai)/i);
+      if (m1) name = m1[1].trim();
+      else if (m2) name = m2[1].trim();
+      const pm = text.match(/(?:\+?91[\s-]?)?([6-9]\d{9})\b/);
+      const callback = pm ? pm[1] : (callerNumber || "");
+      const urgency = URGENT.some(k => lower.includes(k)) ? "high" : "normal";
+      let intent = "general";
+      for (const [k, words] of Object.entries(INTENTS)) {
+        if (words.some(w => lower.includes(w))) { intent = k; break; }
       }
+      const actions = [];
+      if (urgency === "high") actions.push(`Priority callback: ${name || callback || "caller"} ko jaldi call karein.`);
+      else if (callback) actions.push(`Follow up: ${name || callback} (${callback}).`);
+      return { id: Date.now(), name, callback, urgency, intent, summary: text, actions, at: new Date().toLocaleString() };
     }
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      input.value = saved;
-      clearBtn.style.display = "block";
-      setStatus("Saved server mila — Connect tap karke open karein.");
-    }
-
-    document.getElementById("connectBtn").onclick = () => {
-      const url = normalizeUrl(input.value);
-      if (!url) {
-        setStatus("Please apna Render ya Railway URL enter karein.", "err");
+    function renderCalls() {
+      const all = loadJson(K_CALLS, []);
+      const shown = urgencyFilter ? all.filter(c => c.urgency === urgencyFilter) : all;
+      const root = document.getElementById("callsList");
+      if (!shown.length) {
+        root.innerHTML = `<p class="status">Abhi koi saved call nahi hai. Upar type ya mic se add karein.</p>`;
         return;
       }
-      connectTo(url);
+      root.innerHTML = shown.map(c => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(c.name || c.callback || "Unknown")}</strong>
+            <div class="row">
+              <span class="badge ${c.urgency === "high" ? "high" : ""}">${esc(c.urgency)}</span>
+              <span class="badge">${esc(c.intent)}</span>
+            </div>
+          </div>
+          <p style="margin:6px 0; font-size:0.84rem;">${esc(c.summary)}</p>
+          ${(c.actions || []).length ? `<ul class="actions-ul">${c.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+          <div class="row" style="justify-content:space-between; margin-top:6px;">
+            <span class="status mono">${esc(c.callback || "No number")} · ${esc(c.at)}</span>
+            <button class="secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="delCall(${c.id})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    function delCall(id) {
+      saveJson(K_CALLS, loadJson(K_CALLS, []).filter(c => c.id !== id));
+      renderCalls();
+      rebuildBriefing();
+    }
+
+    document.getElementById("filterAll").onclick = () => {
+      urgencyFilter = "";
+      document.getElementById("filterAll").classList.add("active");
+      document.getElementById("filterUrgent").classList.remove("active");
+      renderCalls();
+    };
+    document.getElementById("filterUrgent").onclick = () => {
+      urgencyFilter = "high";
+      document.getElementById("filterUrgent").classList.add("active");
+      document.getElementById("filterAll").classList.remove("active");
+      renderCalls();
+    };
+    document.getElementById("btnSaveCall").onclick = () => {
+      const tr = document.getElementById("callTranscript").value.trim();
+      const ph = document.getElementById("callPhone").value.trim();
+      if (!tr) return;
+      const calls = loadJson(K_CALLS, []);
+      calls.unshift(parseCall(tr, ph));
+      saveJson(K_CALLS, calls.slice(0, 100));
+      document.getElementById("callTranscript").value = "";
+      renderCalls();
+      rebuildBriefing();
     };
 
-    clearBtn.onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      input.value = "";
-      clearBtn.style.display = "none";
-      setStatus("Saved URL clear ho gaya.");
+    // Watchlist
+    function getStocks() {
+      const saved = loadJson(K_STOCKS, null);
+      if (!saved || !saved.length) { saveJson(K_STOCKS, DEFAULT_STOCKS); return [...DEFAULT_STOCKS]; }
+      return saved;
+    }
+    function renderStocks() {
+      const list = getStocks();
+      const root = document.getElementById("watchlist");
+      root.innerHTML = list.map(sym => {
+        const name = NAMES[sym] || sym.replace(".NS", "").replace(".BO", "");
+        const url = `https://www.google.com/finance/quote/${encodeURIComponent(sym.replace(".NS", ":NSE").replace(".BO", ":BOM").replace("^NSEI", "NIFTY_50:INDEXNSE").replace("^BSESN", "SENSEX:INDEXBOM"))}`;
+        return `
+          <div class="item row" style="justify-content:space-between;">
+            <div>
+              <strong>${esc(name)}</strong>
+              <span class="status mono" style="margin-left:6px;">${esc(sym)}</span>
+            </div>
+            <div class="row">
+              <a class="link-btn" href="${url}" target="_blank" rel="noopener">Live Chart</a>
+              <button class="secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="delStock('${esc(sym)}')">×</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    function delStock(sym) {
+      saveJson(K_STOCKS, getStocks().filter(s => s !== sym));
+      renderStocks();
+      rebuildBriefing();
+    }
+    document.getElementById("btnAddStock").onclick = () => {
+      const sym = document.getElementById("stockInput").value.trim().toUpperCase();
+      if (!sym) return;
+      const list = getStocks();
+      if (!list.includes(sym)) { list.push(sym); saveJson(K_STOCKS, list); }
+      document.getElementById("stockInput").value = "";
+      renderStocks();
+      rebuildBriefing();
     };
 
-    document.getElementById("micPermBtn").onclick = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus("Is WebView/browser mein mic API available nahi hai.", "err");
+    // Reminders
+    function renderRems() {
+      const list = loadJson(K_REMS, []);
+      const root = document.getElementById("remList");
+      if (!list.length) {
+        root.innerHTML = `<p class="status">Koi reminder nahi hai.</p>`;
         return;
       }
-      setStatus("Microphone permission maang rahe hain...");
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => t.stop());
-        setStatus("Microphone permission MIL GAYI! Ab Preet aapki awaaz sun sakti hai.", "ok");
-      } catch (err) {
-        setStatus("Mic permission deny hui. Phone Settings → Apps → Preet → Permissions → Microphone allow karein.", "err");
-      }
+      root.innerHTML = list.map((t, i) => `
+        <div class="item row" style="justify-content:space-between;">
+          <span style="font-size:0.86rem;">${esc(t)}</span>
+          <button class="secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="delRem(${i})">×</button>
+        </div>
+      `).join("");
+    }
+    function delRem(i) {
+      const list = loadJson(K_REMS, []);
+      list.splice(i, 1);
+      saveJson(K_REMS, list);
+      renderRems();
+      rebuildBriefing();
+    }
+    document.getElementById("btnAddRem").onclick = () => {
+      const v = document.getElementById("remInput").value.trim();
+      if (!v) return;
+      const list = loadJson(K_REMS, []);
+      list.unshift(v);
+      saveJson(K_REMS, list.slice(0, 30));
+      document.getElementById("remInput").value = "";
+      renderRems();
+      rebuildBriefing();
     };
 
-    document.getElementById("voiceTestBtn").onclick = () => {
+    // Briefing Builder
+    function rebuildBriefing() {
+      const calls = loadJson(K_CALLS, []);
+      const rems = loadJson(K_REMS, []);
+      const stocks = getStocks();
+      const urgent = calls.filter(c => c.urgency === "high");
+      const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+      const parts = [`Good morning! Main Preet bol rahi hoon, aapki AI assistant. Aaj ${today} hai.`];
+
+      if (!calls.length) {
+        parts.push("Calls section mein abhi koi saved call nahi hai.");
+      } else {
+        parts.push(`Total ${calls.length} calls saved hain, jinmein se ${urgent.length} urgent hain.`);
+        (urgent.concat(calls.filter(c => c.urgency !== "high"))).slice(0, 3).forEach(c => {
+          parts.push(`${c.urgency === "high" ? "Urgent call" : "Call"} from ${c.name || c.callback || "caller"}: ${c.summary}`);
+        });
+      }
+      if (rems.length) {
+        parts.push(`Aaj ke reminders hain: ${rems.slice(0, 3).join(", ")}.`);
+      }
+      if (stocks.length) {
+        const names = stocks.slice(0, 5).map(s => NAMES[s] || s.replace(".NS", ""));
+        parts.push(`Aapki stock watchlist mein ${names.join(", ")} track ho rahe hain. Live charts ke liye Stocks tab kholein.`);
+      }
+      parts.push("Aapka din bahut achha aur shubh ho!");
+      document.getElementById("briefingText").value = parts.join(" ");
+    }
+
+    // Sweet Female Voice (TTS)
+    function pickFemale(voices) {
+      return (
+        voices.find(v => /hi[-_]IN/i.test(v.lang) && FEMALE_HINTS.test(v.name)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang) && FEMALE_HINTS.test(v.name)) ||
+        voices.find(v => /hi[-_]IN/i.test(v.lang)) ||
+        voices.find(v => /en[-_]IN/i.test(v.lang)) ||
+        voices.find(v => FEMALE_HINTS.test(v.name)) ||
+        voices[0] || null
+      );
+    }
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const sel = document.getElementById("voiceSelect");
+      const voices = window.speechSynthesis.getVoices();
+      const filtered = voices.filter(v => /hi|en[-_]IN/i.test(v.lang) || FEMALE_HINTS.test(v.name));
+      const list = filtered.length ? filtered : voices.slice(0, 12);
+      sel.innerHTML = `<option value="auto-female">Auto Female (Hindi / India)</option>` +
+        list.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+    }
+    function speak(text) {
+      const st = document.getElementById("speakStatus");
       if (!("speechSynthesis" in window)) {
-        setStatus("Device speech synthesis available nahi hai.", "err");
+        st.textContent = "Speech synthesis device par available nahi hai.";
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(
-        "Namaste! Main Preet bol rahi hoon, aapki AI assistant. Apna Render ya Railway server URL connect karein aur main aapki calls aur stocks handle karne ke liye ready hoon."
-      );
+      const u = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices();
-      const female = /swara|neerja|heera|kalpana|aditi|lekha|female/i;
-      const pick =
-        voices.find(v => /hi[-_]IN/i.test(v.lang) && female.test(v.name)) ||
-        voices.find(v => /en[-_]IN/i.test(v.lang) && female.test(v.name)) ||
-        voices.find(v => /hi[-_]IN/i.test(v.lang)) ||
-        voices.find(v => /en[-_]IN/i.test(v.lang));
-      if (pick) { utter.voice = pick; utter.lang = pick.lang; }
-      else utter.lang = "hi-IN";
-      utter.pitch = 1.05;
-      utter.rate = 0.96;
-      window.speechSynthesis.speak(utter);
-      setStatus("Speaking offline intro...", "ok");
+      const chosen = document.getElementById("voiceSelect").value;
+      const v = chosen !== "auto-female" ? voices.find(x => x.name === chosen) : pickFemale(voices);
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "hi-IN"; }
+      u.pitch = parseFloat(document.getElementById("pitchSlider").value);
+      u.rate = parseFloat(document.getElementById("rateSlider").value);
+      u.onstart = () => st.textContent = v ? `Speaking (${v.name})...` : "Speaking...";
+      u.onend = () => st.textContent = "Finished!";
+      u.onerror = () => st.textContent = "Audio playback error.";
+      window.speechSynthesis.speak(u);
+    }
+    document.getElementById("btnSpeakBriefing").onclick = () => speak(document.getElementById("briefingText").value.trim());
+    document.getElementById("btnStopSpeak").onclick = () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("speakStatus").textContent = "Stopped.";
     };
+    document.getElementById("btnRebuildBriefing").onclick = rebuildBriefing;
+    document.getElementById("pitchSlider").oninput = e => document.getElementById("pitchVal").textContent = parseFloat(e.target.value).toFixed(2);
+    document.getElementById("rateSlider").oninput = e => document.getElementById("rateVal").textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+
+    // Mic Permission + Dictation
+    async function requestMic(statusEl) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Mic API available nahi hai.";
+        return false;
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        return true;
+      } catch {
+        statusEl.textContent = "Mic permission deny hui. Phone Settings → Apps → Preet → Permissions → Microphone allow karein.";
+        return false;
+      }
+    }
+    document.getElementById("btnMicQuick").onclick = async () => {
+      const st = document.getElementById("speakStatus");
+      if (await requestMic(st)) st.textContent = "Mic permission MIL GAYI! Ab Preet sun sakti hai.";
+    };
+    document.getElementById("btnMicDictate").onclick = async () => {
+      const st = document.getElementById("micStatus");
+      const btn = document.getElementById("btnMicDictate");
+      if (!(await requestMic(st))) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { st.textContent = "Mic permission OK! (Speech-to-text is WebView mein limited ho sakta hai.)"; return; }
+      const rec = new SR();
+      rec.lang = "hi-IN";
+      btn.disabled = true;
+      st.textContent = "Sun rahi hoon... boliye!";
+      rec.onresult = e => {
+        const box = document.getElementById("callTranscript");
+        const txt = e.results[0][0].transcript;
+        box.value = box.value ? `${box.value} ${txt}` : txt;
+        st.textContent = "Captured!";
+      };
+      rec.onerror = () => st.textContent = "Awaaz clear nahi mili, dobara try karein.";
+      rec.onend = () => btn.disabled = false;
+      rec.start();
+    };
+
+    // Network Status
+    function updateNet() {
+      const b = document.getElementById("netBadge");
+      const info = document.getElementById("netInfo");
+      b.textContent = navigator.onLine ? "Online" : "Offline";
+      b.className = "badge " + (navigator.onLine ? "ok" : "high");
+      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (c) {
+        info.textContent = `Type: ${c.type || c.effectiveType || "unknown"} · Speed: ${c.downlink ? c.downlink + " Mbps" : "N/A"} · Latency: ${c.rtt ? c.rtt + " ms" : "N/A"}`;
+      } else {
+        info.textContent = navigator.onLine ? "Internet connected." : "Offline mode active — saare saved data phone par safe hain.";
+      }
+    }
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
+
+    // YouTube
+    document.getElementById("btnYt").onclick = () => {
+      const q = document.getElementById("ytQuery").value.trim() || "Nifty Sensex analysis today";
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener");
+    };
+
+    // Screen Share Preview (consent-based)
+    function stopShare() {
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+      const v = document.getElementById("screenVideo");
+      v.srcObject = null; v.hidden = true;
+      document.getElementById("screenBadge").textContent = "Stopped";
+      document.getElementById("btnScreenStart").disabled = false;
+      document.getElementById("btnScreenStop").disabled = true;
+    }
+    document.getElementById("btnScreenStart").onclick = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        document.getElementById("screenBadge").textContent = "Not supported";
+        return;
+      }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        const v = document.getElementById("screenVideo");
+        v.srcObject = screenStream; v.hidden = false;
+        document.getElementById("screenBadge").textContent = "Sharing";
+        document.getElementById("btnScreenStart").disabled = true;
+        document.getElementById("btnScreenStop").disabled = false;
+        screenStream.getVideoTracks()[0].addEventListener("ended", stopShare);
+      } catch {
+        document.getElementById("screenBadge").textContent = "Cancelled";
+      }
+    };
+    document.getElementById("btnScreenStop").onclick = stopShare;
+
+    // Optional Cloud Server (never required!)
+    const savedSrv = localStorage.getItem(K_SERVER);
+    if (savedSrv) document.getElementById("serverUrl").value = savedSrv;
+    document.getElementById("btnOpenServer").onclick = async () => {
+      const st = document.getElementById("serverStatus");
+      let url = (document.getElementById("serverUrl").value || "").trim().replace(/\/+$/, "");
+      if (!url) { st.textContent = "URL optional hai — khali chhod sakte ho."; return; }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      st.textContent = "Checking server...";
+      try {
+        const r = await fetch(url + "/health");
+        if (!r.ok) throw new Error();
+        localStorage.setItem(K_SERVER, url);
+        window.location.href = url;
+      } catch {
+        st.textContent = "Server connect nahi hua. URL check karein ya offline Preet use karte rahein.";
+      }
+    };
+    document.getElementById("btnClearServer").onclick = () => {
+      localStorage.removeItem(K_SERVER);
+      document.getElementById("serverUrl").value = "";
+      document.getElementById("serverStatus").textContent = "Cleared.";
+    };
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+    renderCalls();
+    renderStocks();
+    renderRems();
+    rebuildBriefing();
+    updateNet();
   </script>
 </body>
 </html>
